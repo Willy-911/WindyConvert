@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="home-content">
+    <h1>Welcome!</h1>
+    <p>Choose one of the tools below to get started:</p>
+
+    <div class="sections">
+        <a class="section-card animate" href="{{ url_for('images') }}">
+            <img src="{{ url_for('static', filename='image_icon.png') }}" alt="Image Editor" class="section-icon">
+            <div class="section-title">Image Editor</div>
+        </a>
+        <a class="section-card animate" href="{{ url_for('audio') }}">
+            <img src="{{ url_for('static', filename='audio_icon.png') }}" alt="Audio Converter" class="section-icon">
+            <div class="section-title">Audio Converter</div>
+        </a>
+        <a class="section-card animate" href="{{ url_for('excel') }}">
+            <img src="{{ url_for('static', filename='excel_icon.png') }}" alt="Excel Converter" class="section-icon">
+            <div class="section-title">Excel Converter</div>
+        </a>
+    </div>
+</div>
+{% endblock %}

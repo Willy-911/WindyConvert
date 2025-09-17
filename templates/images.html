@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Image Converter</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/">Home</a>
+        <a href="/images">Images</a>
+        <a href="/audio">Audio</a>
+        <a href="/excel">Excel</a>
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="logo" class="logo">
+    </nav>
+
+    <div class="container">
+        <h1>Image Converter</h1>
+        <form id="imageForm" enctype="multipart/form-data">
+            <input type="file" name="image" accept="image/*" required>
+            <select name="operation" required>
+                <option value="remove_bg">Remove Background</option>
+                <option value="blur">Blur</option>
+                <option value="sharpen">Sharpen</option>
+                <option value="contour">Contour</option>
+            </select>
+            <select name="format">
+                <option value="PNG">PNG</option>
+                <option value="JPG">JPG</option>
+                <option value="JPEG">JPEG</option>
+            </select>
+            <button type="submit">Process Image</button>
+        </form>
+
+        <div id="loading" style="display: none;">Processing image… Please wait...</div>
+
+        <img id="preview" style="display: none;">
+
+
+        <!-- زرار التحميل -->
+        <a id="downloadLink" class="download-button" style="display: none; margin-top: 20px;">Download Processed Image</a>
+    </div>
+
+    <script>
+        document.getElementById('imageForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const loading = document.getElementById('loading');
+            const preview = document.getElementById('preview');
+            const downloadLink = document.getElementById('downloadLink');
+
+            loading.style.display = 'block';
+            preview.style.display = 'none';
+            downloadLink.style.display = 'none';
+
+            try {
+                const response = await fetch('/process/image', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = URL.createObjectURL(blob);
+                    
+                    preview.src = url;
+                    preview.style.display = 'block';
+
+                    downloadLink.href = url;
+                    downloadLink.download = 'processed_image.png';
+                    downloadLink.style.display = 'inline-block';
+                } else {
+                    alert('Error processing image');
+                }
+            } catch (error) {
+                alert('Error processing image');
+            } finally {
+                loading.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

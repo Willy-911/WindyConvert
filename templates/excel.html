@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Excel Converter</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/">Home</a>
+        <a href="/images">Images</a>
+        <a href="/audio">Audio</a>
+        <a href="/excel">Excel</a>
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="logo" class="logo">
+    </nav>
+
+    <div class="container">
+        <h1>Excel Converter</h1>
+        <form id="excelForm" enctype="multipart/form-data">
+            <input type="file" name="excel" accept=".xlsx, .xls, .ods" required>
+            <select name="format" required>
+                <option value="csv">CSV</option>
+                <option value="xlsx">XLSX</option>
+                <option value="ods">ODS</option>
+            </select>
+            <button type="submit">Convert Excel</button>
+        </form>
+
+        <div id="loading" style="display: none;">Processing file… Please wait...</div>
+        <a id="downloadLink" class="download-button" style="display: none; margin-top: 20px;" download>Download Converted File</a>
+
+    </div>
+
+    <script>
+        document.getElementById('excelForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const loading = document.getElementById('loading');
+            const downloadLink = document.getElementById('downloadLink');
+
+            loading.style.display = 'block';
+            downloadLink.style.display = 'none';
+
+            try {
+                const response = await fetch('/process/excel', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = URL.createObjectURL(blob);
+                    downloadLink.href = url;
+                    downloadLink.style.display = 'inline-block';
+                    downloadLink.download = 'converted_file';
+                } else {
+                    alert('Error processing file');
+                }
+            } catch (error) {
+                alert('Error processing file');
+            } finally {
+                loading.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
